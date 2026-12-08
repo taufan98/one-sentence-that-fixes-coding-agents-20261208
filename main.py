@@ -24,8 +24,14 @@ def main() -> None:
         raise ValueError(f"entry line is {len(LINE)} chars, must be 1-200")
     out_dir = os.environ.get("ENTRY_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as f:
         f.write(LINE)
+    # Read it back: the gate rejects an empty or whitespace-only file,
+    # so confirm what landed on disk is exactly the line above.
+    written = open(out_path, encoding="utf-8").read()
+    if written != LINE or not written.strip():
+        raise ValueError("entry.txt on disk does not match the line")
 
 
 if __name__ == "__main__":
